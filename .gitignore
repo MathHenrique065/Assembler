@@ -1,0 +1,21 @@
+# Artefatos Java compilados
+out/
+target/
+*.class
+*.jar
+
+# Arquivos .hack gerados nas execuções (os esperados ficam em tests/expected/)
+*.hack
+!tests/expected/*.hack
+
+# IDEs e editores
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
