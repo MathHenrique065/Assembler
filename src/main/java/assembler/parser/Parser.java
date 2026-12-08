@@ -89,4 +89,34 @@ public class Parser {
             default -> throw new IllegalStateException("symbol() chamado em instrução C: " + instruction);
         };
     }
+
+    /** Retorna o campo dest da instrução C corrente ("" se omitido). */
+    public String dest() {
+        requireC("dest");
+        int eq = instruction.indexOf('=');
+        return eq >= 0 ? instruction.substring(0, eq) : "";
+    }
+
+    /** Retorna o campo comp da instrução C corrente. */
+    public String comp() {
+        requireC("comp");
+        int eq = instruction.indexOf('=');
+        int semi = instruction.indexOf(';');
+        int start = eq >= 0 ? eq + 1 : 0;
+        int end = semi >= 0 ? semi : instruction.length();
+        return instruction.substring(start, end);
+    }
+
+    /** Retorna o campo jump da instrução C corrente ("" se omitido). */
+    public String jump() {
+        requireC("jump");
+        int semi = instruction.indexOf(';');
+        return semi >= 0 ? instruction.substring(semi + 1) : "";
+    }
+
+    private void requireC(String method) {
+        if (instructionType() != InstructionType.C_INSTRUCTION) {
+            throw new IllegalStateException(method + "() só vale para instruções C: " + instruction);
+        }
+    }
 }
