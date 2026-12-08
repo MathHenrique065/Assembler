@@ -66,4 +66,27 @@ public class Parser {
     public String currentInstruction() {
         return instruction;
     }
+
+    /** Retorna o tipo da instrução corrente. */
+    public InstructionType instructionType() {
+        if (instruction.startsWith("@")) {
+            return InstructionType.A_INSTRUCTION;
+        }
+        if (instruction.startsWith("(") && instruction.endsWith(")")) {
+            return InstructionType.L_INSTRUCTION;
+        }
+        return InstructionType.C_INSTRUCTION;
+    }
+
+    /**
+     * Retorna o símbolo ou número decimal de {@code @xxx} ou o rótulo de {@code (xxx)}.
+     * Só deve ser chamado para instruções A ou L.
+     */
+    public String symbol() {
+        return switch (instructionType()) {
+            case A_INSTRUCTION -> instruction.substring(1);
+            case L_INSTRUCTION -> instruction.substring(1, instruction.length() - 1);
+            default -> throw new IllegalStateException("symbol() chamado em instrução C: " + instruction);
+        };
+    }
 }
