@@ -3,6 +3,7 @@ package assembler.main;
 import assembler.code.Code;
 import assembler.parser.InstructionType;
 import assembler.parser.Parser;
+import assembler.symboltable.SymbolTable;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -13,9 +14,17 @@ import java.util.List;
 
 /**
  * Ponto de entrada do Hack Assembler: {@code assembler caminho/Xxx.asm} gera {@code caminho/Xxx.hack}.
- * Esta versão ainda trata apenas programas sem símbolos.
+ *
+ * <p>Funciona em duas passagens:
+ * <ol>
+ *   <li>registra cada rótulo {@code (XXX)} com o endereço ROM da próxima instrução;</li>
+ *   <li>traduz cada instrução, alocando variáveis novas a partir do endereço RAM 16.</li>
+ * </ol>
  */
 public final class Main {
+
+    /** Primeiro endereço de RAM livre para variáveis. */
+    private static final int FIRST_VARIABLE_ADDRESS = 16;
 
     private Main() {
     }
@@ -43,15 +52,54 @@ public final class Main {
         return input.resolveSibling(name.substring(0, name.length() - 4) + ".hack");
     }
 
-    /** Traduz todas as instruções do parser para linhas binárias de 16 bits. */
+    /** Traduz o programa completo (duas passagens) para linhas binárias de 16 bits. */
     public static List<String> assemble(Parser parser) {
-        List<String> out = new ArrayList<>();
+        SymbolTable symbols = new SymbolTable();
+        firstPass(parser, symbols);
+        parser.reset();
+        return secondPass(parser, symbols);
+    }
+
+    /** Primeira passagem: associa cada rótulo ao endereço ROM da instrução seguinte. */
+    static void firstPass(Parser parser, SymbolTable symbols) {
+        int romAddress = 0;
         while (parser.hasMoreLines()) {
             parser.advance();
-            if (parser.instructionType() == InstructionType.A_INSTRUCTION) {
-                out.add(toBinary(Integer.parseInt(parser.symbol())));
-            } else if (parser.instructionType() == InstructionType.C_INSTRUCTION) {
-                out.add("111" + Code.comp(parser.comp()) + Code.dest(parser.dest()) + Code.jump(parser.jump()));
+            if (parser.instructionType() == InstructionType.L_INSTRUCTION) {
+                symbols.addEntry(parser.symbol(), romAddress);
+            } else {
+                romAddress++;
+            }
+        }
+    }
+
+    /** Segunda passagem: gera o código binário, resolvendo símbolos e variáveis. */
+    static List<String> secondPass(Parser parser, SymbolTable symbols) {
+        List<String> out = new ArrayList<>();
+        int nextVariable = FIRST_VARIABLE_ADDRESS;
+        while (parser.hasMoreLines()) {
+            parser.advance();
+            switch (parser.instructionType()) {
+                case A_INSTRUCTION -> {
+                    String symbol = parser.symbol();
+                    int value;
+                    if (Character.isDigit(symbol.charAt(0))) {
+                        value = Integer.parseInt(symbol);
+                    } else {
+                        if (!symbols.contains(symbol)) {
+                            symbols.addEntry(symbol, nextVariable++);
+                        }
+                        value = symbols.getAddress(symbol);
+                    }
+                    out.add(toBinary(value));
+                }
+                case C_INSTRUCTION -> out.add("111"
+                        + Code.comp(parser.comp())
+                        + Code.dest(parser.dest())
+                        + Code.jump(parser.jump()));
+                case L_INSTRUCTION -> {
+                    // Rótulos não geram código
+                }
             }
         }
         return out;
