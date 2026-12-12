@@ -14,6 +14,8 @@ import java.util.List;
 public class Parser {
 
     private final List<String> lines;
+    /** Número da linha original (1-based) de cada instrução, para mensagens de erro. */
+    private final List<Integer> lineNumbers;
     private int current = -1;
     private String instruction;
 
@@ -24,22 +26,32 @@ public class Parser {
 
     /** Cria um parser a partir de linhas já carregadas (útil em testes). */
     public Parser(List<String> rawLines) {
-        this.lines = new ArrayList<>();
-        for (String raw : rawLines) {
-            String clean = clean(raw);
+        this.lines = new ArrayList<>(rawLines.size());
+        this.lineNumbers = new ArrayList<>(rawLines.size());
+        for (int i = 0; i < rawLines.size(); i++) {
+            String clean = clean(rawLines.get(i));
             if (!clean.isEmpty()) {
                 lines.add(clean);
+                lineNumbers.add(i + 1);
             }
         }
     }
 
     /** Remove comentários ({@code //}) e todos os espaços em branco da linha. */
     static String clean(String line) {
-        int comment = line.indexOf("//");
-        if (comment >= 0) {
-            line = line.substring(0, comment);
+        int end = line.indexOf("//");
+        if (end < 0) {
+            end = line.length();
         }
-        return line.replaceAll("\\s+", "");
+        // Remove espaços sem usar regex (mais rápido em arquivos grandes) e ignora BOM
+        StringBuilder sb = new StringBuilder(end);
+        for (int i = 0; i < end; i++) {
+            char c = line.charAt(i);
+            if (!Character.isWhitespace(c) && c != '\uFEFF') {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
     /** Indica se ainda há instruções a serem lidas. */
@@ -65,6 +77,11 @@ public class Parser {
     /** Retorna o texto (já limpo) da instrução corrente. */
     public String currentInstruction() {
         return instruction;
+    }
+
+    /** Retorna o número da linha, no arquivo original, da instrução corrente. */
+    public int lineNumber() {
+        return current >= 0 ? lineNumbers.get(current) : 0;
     }
 
     /** Retorna o tipo da instrução corrente. */
