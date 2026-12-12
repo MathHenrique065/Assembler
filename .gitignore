@@ -1,5 +1,6 @@
 # Artefatos Java compilados
 out/
+out-test/
 target/
 *.class
 *.jar
