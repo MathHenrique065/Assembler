@@ -22,7 +22,7 @@ public final class AssemblerTest {
     public static void run() {
         System.out.println("AssemblerTest");
 
-        for (String name : List.of("Add", "MaxL", "Max", "Rect")) {
+        for (String name : List.of("Add", "MaxL", "Max", "RectL", "Rect", "Sum")) {
             test("monta " + name + ".asm igual ao esperado", () -> {
                 Path asm = Path.of("tests", "programs", name + ".asm");
                 Path hack = Path.of("tests", "expected", name + ".hack");
@@ -31,6 +31,15 @@ public final class AssemblerTest {
                 assertEquals(expected, Main.assemble(new Parser(asm)));
             });
         }
+
+        test("versões com símbolos geram o mesmo .hack que as versões L", () -> {
+            assertEquals(
+                    Main.assemble(new Parser(Path.of("tests", "programs", "MaxL.asm"))),
+                    Main.assemble(new Parser(Path.of("tests", "programs", "Max.asm"))));
+            assertEquals(
+                    Main.assemble(new Parser(Path.of("tests", "programs", "RectL.asm"))),
+                    Main.assemble(new Parser(Path.of("tests", "programs", "Rect.asm"))));
+        });
 
         test("variáveis começam em 16 e rótulos não contam endereço", () -> {
             List<String> out = Main.assemble(new Parser(List.of("@a", "(L)", "@b", "@a", "@L")));
