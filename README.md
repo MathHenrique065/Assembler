@@ -27,7 +27,7 @@ src/main/java/assembler/
 ├── symboltable/   SymbolTable.java                   → símbolos predefinidos, rótulos e variáveis
 └── main/          Main.java, AssemblerException.java → CLI e as duas passagens
 src/test/java/assembler/                              → testes unitários e de ponta a ponta
-tests/programs/    Add, MaxL, Max, Rect (.asm)
+tests/programs/    Add, MaxL, Max, RectL, Rect, Sum (.asm)
 tests/expected/    saídas .hack esperadas
 ```
 
@@ -82,6 +82,6 @@ java -jar target/assembler-1.0.0.jar caminho/Xxx.asm
 - testes do **Parser** (comentários, espaços, tipos, campos);
 - testes do **Code** (tabelas dest/comp/jump, formas comutativas, erros);
 - testes da **SymbolTable** (predefinidos e novas entradas);
-- testes de **ponta a ponta**: `Add`, `MaxL`, `Max` e `Rect` são montados e comparados com os `.hack` esperados.
+- testes de **ponta a ponta**: `Add`, `MaxL`, `Max`, `RectL`, `Rect` e `Sum` (exemplo do capítulo 15) são montados e comparados com os `.hack` esperados, garantindo também que `Max`/`MaxL` e `Rect`/`RectL` geram saídas idênticas.
 
 Os arquivos gerados também podem ser conferidos no **Assembler** ou no **CPU Emulator** oficiais do Nand2Tetris.
