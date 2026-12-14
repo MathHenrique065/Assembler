@@ -84,4 +84,20 @@ java -jar target/assembler-1.0.0.jar caminho/Xxx.asm
 - testes da **SymbolTable** (predefinidos e novas entradas);
 - testes de **ponta a ponta**: `Add`, `MaxL`, `Max`, `RectL`, `Rect` e `Sum` (exemplo do capítulo 15) são montados e comparados com os `.hack` esperados, garantindo também que `Max`/`MaxL` e `Rect`/`RectL` geram saídas idênticas.
 
-Os arquivos gerados também podem ser conferidos no **Assembler** ou no **CPU Emulator** oficiais do Nand2Tetris.
+### Resultado dos testes
+
+| Programa | Etapa | O que testa | Status |
+| --- | --- | --- | --- |
+| `Add.asm` | Etapa 1 | `RAM[0] = 2 + 3` (sem símbolos) | ✅ Passou (idêntico ao esperado) |
+| `MaxL.asm` | Etapa 1 | `RAM[2] = max(RAM[0], RAM[1])` (sem símbolos) | ✅ Passou (idêntico ao esperado) |
+| `RectL.asm` | Etapa 1 | Retângulo 16×`RAM[0]` na tela (sem símbolos) | ✅ Passou (idêntico ao esperado) |
+| `Max.asm` | Etapa 2 | Rótulos + pré-definidos (`R0`, `R1`, `R2`) | ✅ Passou (idêntico a `MaxL.hack`) |
+| `Rect.asm` | Etapa 2 | Rótulos + variáveis + `SCREEN` + `MD=`/`DM=` | ✅ Passou (idêntico a `RectL.hack`) |
+| `Sum.asm` | Etapa 2 | Exemplo do cap. 15 (`1 + 2 + ... + RAM[0]`) | ✅ Passou (idêntico à listagem do livro) |
+
+Os arquivos gerados também podem ser conferidos no **Assembler** ou no **CPU Emulator** oficiais do Nand2Tetris (inclusive `PongL.asm` e `Pong.asm`).
+
+## 🎥 Vídeo de Apresentação
+
+- **Link do vídeo**: _INSERIR LINK PÚBLICO AQUI (YouTube não listado / Google Drive / Vimeo)_
+
