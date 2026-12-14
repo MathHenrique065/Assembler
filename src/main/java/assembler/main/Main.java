@@ -45,7 +45,8 @@ public final class Main {
         Path output = outputPath(input);
         try {
             List<String> binary = assemble(new Parser(input));
-            Files.writeString(output, String.join("\n", binary) + "\n", StandardCharsets.UTF_8);
+            String content = binary.isEmpty() ? "" : String.join("\n", binary) + "\n";
+            Files.writeString(output, content, StandardCharsets.UTF_8);
             System.out.println("Gerado: " + output);
         } catch (IOException e) {
             System.err.println("Erro de E/S: " + e.getMessage());
