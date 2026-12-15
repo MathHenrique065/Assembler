@@ -3,12 +3,11 @@
 Assembler completo da linguagem **Assembly Hack** para código binário (`.hack`),
 desenvolvido para o **Project 06 do Nand2Tetris**.
 
-## Integrantes
+## Integrante
 
 | Nome completo | Matrícula |
 |---------------|-----------|
-| _PREENCHER_   | _PREENCHER_ |
-| _PREENCHER_   | _PREENCHER_ |
+| Matheus Henrique Albuquerque Torres | 2020002089 |
 
 ## Linguagem e versão
 
